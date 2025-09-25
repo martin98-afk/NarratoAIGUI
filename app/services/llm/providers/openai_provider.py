@@ -36,7 +36,10 @@ class OpenAITextProvider(TextModelProvider):
             "qwen-turbo",
             "moonshot-v1-8k",
             "moonshot-v1-32k",
-            "moonshot-v1-128k"
+            "moonshot-v1-128k",
+            "qwen3-30b-a3b",
+            "qwen3-30b-a3b-chat",
+            "qwen3-next-80b-a3b-instruct"
         ]
     
     def _initialize(self):

@@ -121,7 +121,10 @@ class LegacyLLMAdapter:
                 prompt=prompt,
                 system_prompt="你是一名专业的短视频解说文案撰写专家。",
                 temperature=1.5,
-                response_format="json"
+                response_format="json",
+                api_key=api_key,
+                model_name=model,
+                base_url=base_url
             )
 
             # 使用增强的JSON解析器
@@ -190,7 +193,10 @@ class VisionAnalyzerAdapter:
                 images=images,
                 prompt=prompt,
                 provider=self.provider,
-                batch_size=batch_size
+                batch_size=batch_size,
+                api_key = self.api_key,
+                model_name = self.model,
+                base_url = self.base_url
             )
 
             # 转换为旧格式以保持向后兼容性
@@ -264,7 +270,10 @@ class SubtitleAnalyzerAdapter:
                 UnifiedLLMService.analyze_subtitle,
                 subtitle_content=subtitle_content,
                 provider=self.provider,
-                temperature=1.0
+                temperature=1.0,
+                api_key=self.api_key,
+                model_name=self.model,
+                base_url=self.base_url
             )
             
             return {
@@ -314,7 +323,10 @@ class SubtitleAnalyzerAdapter:
                 system_prompt="你是一位专业的短视频解说脚本撰写专家。",
                 provider=self.provider,
                 temperature=temperature,
-                response_format="json"
+                response_format="json",
+                api_key=self.api_key,
+                model_name=self.model,
+                base_url=self.base_url
             )
             
             # 清理JSON输出

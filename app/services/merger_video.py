@@ -16,6 +16,7 @@ from typing import List, Optional, Tuple
 from loguru import logger
 
 from app.utils import ffmpeg_utils
+from app.utils.ffmpeg_utils import run_ffmpeg_command
 
 
 class VideoAspect(Enum):
@@ -50,7 +51,7 @@ def check_ffmpeg_installation() -> bool:
         bool: 如果安装则返回True，否则返回False
     """
     try:
-        subprocess.run(['ffmpeg', '-version'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+        run_ffmpeg_command(['ffmpeg', '-version'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
         return True
     except (subprocess.SubprocessError, FileNotFoundError):
         logger.error("ffmpeg未安装或不在系统PATH中，请安装ffmpeg")
@@ -91,7 +92,7 @@ def check_video_has_audio(video_path: str) -> bool:
     ]
 
     try:
-        result = subprocess.run(probe_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+        result = run_ffmpeg_command(probe_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
         return result.stdout.strip() == 'audio'
     except Exception as e:
         logger.warning(f"检测视频音频流时出错: {str(e)}")
@@ -171,7 +172,7 @@ def process_single_video(
                 '-of', 'csv=p=0',
                 input_path
             ]
-            result = subprocess.run(probe_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+            result = run_ffmpeg_command(probe_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
 
             # 如果探测成功，使用硬件加速；否则降级到软件编码
             if result.returncode != 0:
@@ -255,7 +256,7 @@ def process_single_video(
     # 执行命令
     try:
         # logger.info(f"执行FFmpeg命令: {' '.join(command)}")
-        process = subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        process = run_ffmpeg_command(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         # logger.info(f"视频处理成功: {output_path}")
         return output_path
     except subprocess.CalledProcessError as e:
@@ -297,7 +298,7 @@ def process_single_video(
                 ])
 
                 logger.info("执行软件编码备选方案")
-                subprocess.run(fallback_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                run_ffmpeg_command(fallback_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 logger.info(f"使用软件编码成功处理视频: {output_path}")
                 return output_path
             except subprocess.CalledProcessError as fallback_error:
@@ -313,7 +314,7 @@ def process_single_video(
                         '-crf', '23', '-pix_fmt', 'yuv420p',
                         output_path
                     ]
-                    subprocess.run(basic_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    run_ffmpeg_command(basic_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                     logger.info(f"使用基本编码参数成功处理视频: {output_path}")
                     return output_path
                 except subprocess.CalledProcessError as basic_error:
@@ -488,7 +489,7 @@ def combine_clip_videos(
                 video_concat_path
             ]
 
-            subprocess.run(concat_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            run_ffmpeg_command(concat_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             logger.info("视频流合并完成")
 
             # 2. 提取并合并有音频的片段
@@ -513,7 +514,7 @@ def combine_clip_videos(
                     '-b:a', '128k',
                     audio_file
                 ]
-                subprocess.run(extract_audio_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                run_ffmpeg_command(extract_audio_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 audio_files.append({
                     "index": segment["index"],
                     "path": audio_file
@@ -532,7 +533,7 @@ def combine_clip_videos(
                     '-of', 'csv=p=0',
                     video["path"]
                 ]
-                result = subprocess.run(duration_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                result = run_ffmpeg_command(duration_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                 duration = float(result.stdout.strip())
 
                 # 如果当前片段需要保留音频，记录时间位置
@@ -559,7 +560,7 @@ def combine_clip_videos(
                 '-b:a', '128k',
                 silence_audio
             ]
-            subprocess.run(create_silence_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            run_ffmpeg_command(create_silence_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
             # 5. 创建复杂滤镜命令以混合音频
             filter_script = os.path.join(temp_dir, "filter_script.txt")
@@ -598,7 +599,7 @@ def combine_clip_videos(
                 mixed_audio
             ]
 
-            subprocess.run(audio_mix_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            run_ffmpeg_command(audio_mix_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             logger.info("音频混合完成")
 
             # 7. 将合并的视频和混合的音频组合在一起
@@ -614,7 +615,7 @@ def combine_clip_videos(
                 output_video_path
             ]
 
-            subprocess.run(final_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            run_ffmpeg_command(final_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             logger.info("视频最终合并完成")
 
             return output_video_path
@@ -639,7 +640,7 @@ def combine_clip_videos(
                     output_video_path
                 ]
 
-                subprocess.run(backup_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                run_ffmpeg_command(backup_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 logger.warning("使用备用方法（无音频）成功合并视频")
                 return output_video_path
             except Exception as backup_error:

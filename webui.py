@@ -161,6 +161,7 @@ def render_generate_button():
             **audio_params,
             **subtitle_params
         }
+        all_params.pop("font_name")
 
         # 创建参数对象
         params = VideoClipParams(**all_params)

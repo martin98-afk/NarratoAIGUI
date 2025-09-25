@@ -289,7 +289,9 @@ def start_subclip_unified(task_id: str, params: VideoClipParams):
         try:
             with open(video_script_path, "r", encoding="utf-8") as f:
                 list_script = json.load(f)
+                logger.info(list_script)
                 video_list = [i['narration'] for i in list_script]
+
                 video_ost = [i['OST'] for i in list_script]
                 time_list = [i['timestamp'] for i in list_script]
 

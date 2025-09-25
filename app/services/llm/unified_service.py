@@ -101,7 +101,7 @@ class UnifiedLLMService:
         """
         try:
             # 获取文本模型提供商
-            text_provider = LLMServiceManager.get_text_provider(provider)
+            text_provider = LLMServiceManager.get_text_provider(provider, **kwargs)
             
             # 执行文本生成
             result = await text_provider.generate_text(

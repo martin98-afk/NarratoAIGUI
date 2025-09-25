@@ -30,7 +30,9 @@ class QwenVisionProvider(VisionModelProvider):
             "qwen2.5-vl-32b-instruct",
             "qwen2-vl-72b-instruct",
             "qwen-vl-max",
-            "qwen-vl-plus"
+            "qwen-vl-plus",
+            "qwen2.5-vl",
+            "qwen3-next-80b-a3b-instruct"
         ]
     
     def _initialize(self):
@@ -148,7 +150,8 @@ class QwenTextProvider(TextModelProvider):
             "qwen2.5-72b-instruct",
             "qwen2.5-32b-instruct",
             "qwen2.5-14b-instruct",
-            "qwen2.5-7b-instruct"
+            "qwen2.5-7b-instruct",
+            "qwen3-next-80b-a3b-instruct"
         ]
     
     def _initialize(self):

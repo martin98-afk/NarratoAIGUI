@@ -61,6 +61,50 @@ ENCODER_MAPPING = {
 }
 
 
+def run_ffmpeg_command(ffmpeg_args, **kwargs):
+    """
+    执行ffmpeg命令
+    Args:
+        ffmpeg_args: ffmpeg命令的参数列表，例如 ['-i', 'input.mp4', 'output.mp4']
+    """
+    tool_name = ffmpeg_args.pop(0)
+    # 假设你的Python脚本位于项目根目录
+    # 构建ffmpeg.exe的相对路径
+    ffmpeg_relative_path = os.path.join("tools", "ffmpeg", "bin", f"{tool_name}.exe")
+    # 转换为绝对路径（更健壮）
+    ffmpeg_full_path = os.path.abspath(ffmpeg_relative_path)
+
+    # 检查ffmpeg.exe是否存在
+    if not os.path.exists(ffmpeg_full_path):
+        raise FileNotFoundError(f"FFmpeg executable not found at: {ffmpeg_full_path}")
+
+    # 构建完整的命令列表
+    command = [ffmpeg_full_path] + ffmpeg_args
+
+    print(f"Executing command: {' '.join(command)}") # 调试用
+
+    try:
+        # 执行命令
+        # 注意：如果ffmpeg.exe在Windows上运行，可能需要shell=True
+        # result = subprocess.run(command, check=True, shell=True)
+        # 但通常不推荐shell=True，除非必要。
+        # 尝试不使用shell=True：
+        is_windows = os.name == 'nt'
+        if is_windows:
+            result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8', check=True)
+        else:
+            result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+        print("FFmpeg command executed successfully.")
+        return result
+    except subprocess.CalledProcessError as e:
+        print(f"FFmpeg command failed with return code {e.returncode}")
+        print(f"Error output: {e.stderr}")
+        raise # 重新抛出异常，让调用者处理
+    except FileNotFoundError:
+        print(f"Error: ffmpeg executable not found at {ffmpeg_full_path}")
+        raise
+
+
 def get_null_input() -> str:
     """
     获取平台特定的空输入文件路径
@@ -124,11 +168,7 @@ def check_ffmpeg_installation() -> bool:
     """
     try:
         # 在Windows系统上使用UTF-8编码
-        is_windows = os.name == 'nt'
-        if is_windows:
-            subprocess.run(['ffmpeg', '-version'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8', check=True)
-        else:
-            subprocess.run(['ffmpeg', '-version'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+        run_ffmpeg_command(['ffmpeg', '-version'])
         return True
     except (subprocess.SubprocessError, FileNotFoundError):
         logger.error("ffmpeg未安装或不在系统PATH中，请安装ffmpeg")

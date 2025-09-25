@@ -17,6 +17,8 @@ from typing import Dict, List, Optional
 from pathlib import Path
 
 from app.utils import ffmpeg_utils
+from app.utils.ffmpeg_utils import run_ffmpeg_command
+
 
 def parse_timestamp(timestamp: str) -> tuple:
     """
@@ -253,18 +255,7 @@ def execute_ffmpeg_with_fallback(
         # logger.debug(f"执行ffmpeg命令: {' '.join(cmd)}")
         
         # 在Windows系统上使用UTF-8编码处理输出
-        is_windows = os.name == 'nt'
-        process_kwargs = {
-            "stdout": subprocess.PIPE,
-            "stderr": subprocess.PIPE,
-            "text": True,
-            "check": True
-        }
-        
-        if is_windows:
-            process_kwargs["encoding"] = 'utf-8'
-        
-        result = subprocess.run(cmd, **process_kwargs)
+        result = run_ffmpeg_command(cmd)
         
         # 验证输出文件
         if os.path.exists(output_path) and os.path.getsize(output_path) > 0:
@@ -476,18 +467,7 @@ def execute_simple_command(cmd: List[str], timestamp: str, method_name: str) -> 
     try:
         logger.debug(f"执行{method_name}命令: {' '.join(cmd)}")
         
-        is_windows = os.name == 'nt'
-        process_kwargs = {
-            "stdout": subprocess.PIPE,
-            "stderr": subprocess.PIPE,
-            "text": True,
-            "check": True
-        }
-        
-        if is_windows:
-            process_kwargs["encoding"] = 'utf-8'
-        
-        subprocess.run(cmd, **process_kwargs)
+        result = run_ffmpeg_command(cmd)
         
         output_path = cmd[-1]  # 输出路径总是最后一个参数
         if os.path.exists(output_path) and os.path.getsize(output_path) > 0:

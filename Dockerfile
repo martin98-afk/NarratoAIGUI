@@ -1,5 +1,5 @@
 # 多阶段构建 - 构建阶段
-FROM python:3.12-slim-bookworm AS builder
+FROM python:3.12-slim AS builder
 
 # 设置构建参数
 ARG DEBIAN_FRONTEND=noninteractive
@@ -27,7 +27,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
 
 # 运行阶段
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim
 
 # 设置运行参数
 ARG DEBIAN_FRONTEND=noninteractive
