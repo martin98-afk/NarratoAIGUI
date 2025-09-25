@@ -1,5 +1,5 @@
 import streamlit as st
-from app.models.schema import VideoClipParams, VideoAspect, AudioVolumeDefaults
+from fluent_gui.app.models.schema import VideoClipParams, VideoAspect, AudioVolumeDefaults
 
 
 def render_video_panel(tr):

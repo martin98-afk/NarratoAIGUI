@@ -59,7 +59,7 @@ app/services/prompts/
 ### 基本用法
 
 ```python
-from app.services.prompts import PromptManager
+from fluent_gui.app.services.prompts import PromptManager
 
 # 获取纪录片解说的视频帧分析提示词
 prompt = PromptManager.get_prompt(
@@ -73,7 +73,7 @@ prompt = PromptManager.get_prompt(
 
 # 获取短剧解说的剧情分析提示词
 prompt = PromptManager.get_prompt(
-    category="short_drama_narration", 
+    category="short_drama_narration",
     name="plot_analysis",
     parameters={"subtitle_content": "字幕内容..."}
 )
@@ -121,14 +121,18 @@ validated_data = PromptManager.validate_output(
 ### 旧代码迁移
 
 **之前的用法：**
+
 ```python
-from app.services.SDE.prompt import subtitle_plot_analysis_v1
+from fluent_gui.app import subtitle_plot_analysis_v1
+
 prompt = subtitle_plot_analysis_v1
 ```
 
 **新的用法：**
+
 ```python
-from app.services.prompts import PromptManager
+from fluent_gui.app.services.prompts import PromptManager
+
 prompt = PromptManager.get_prompt(
     category="short_drama_narration",
     name="plot_analysis",

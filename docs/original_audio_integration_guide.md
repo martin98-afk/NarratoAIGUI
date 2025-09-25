@@ -107,7 +107,7 @@
 使用方法与之前完全一致，无需修改调用代码：
 
 ```python
-from app.services.prompts import PromptManager
+from fluent_gui.app.services.prompts import PromptManager
 
 prompt = PromptManager.get_prompt(
     category="short_drama_narration",

@@ -1,12 +1,12 @@
 .DS_Store
-/config.toml
+/fluent_gui/config.toml
 /storage/
 /.idea/
-/app/services/__pycache__
-/app/__pycache__/
-/app/config/__pycache__/
-/app/models/__pycache__/
-/app/utils/__pycache__/
+/fluent_gui/app/services/__pycache__
+/fluent_gui/app/__pycache__/
+/fluent_gui/app/config/__pycache__/
+/fluent_gui/app/models/__pycache__/
+/fluent_gui/app/utils/__pycache__/
 /*/__pycache__/*
 .vscode
 /**/.streamlit
@@ -31,13 +31,13 @@ resource/fonts/*.ttc
 resource/fonts/*.ttf
 resource/fonts/*.otf
 resource/srt/*.srt
-app/models/faster-whisper-large-v2/*
-app/models/faster-whisper-large-v3/*
-app/models/bert/*
+fluent_gui/app/models/faster-whisper-large-v2/*
+fluent_gui/app/models/faster-whisper-large-v3/*
+fluent_gui/app/models/bert/*
 
 bug清单.md
 task.md
 .claude/*
 .serena/*
 CLAUDE.md
-/fluent_gui/
+/fluent_gui/tools/

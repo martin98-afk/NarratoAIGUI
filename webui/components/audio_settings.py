@@ -1,11 +1,10 @@
 import streamlit as st
 import os
 from uuid import uuid4
-from app.config import config
-from app.services import voice
-from app.models.schema import AudioVolumeDefaults
-from app.utils import utils
-from webui.utils.cache import get_songs_cache
+from fluent_gui.app.config import config
+from fluent_gui.app.services import voice
+from fluent_gui.app.models.schema import AudioVolumeDefaults
+from fluent_gui.app.utils import utils
 
 
 def get_soulvoice_voices():

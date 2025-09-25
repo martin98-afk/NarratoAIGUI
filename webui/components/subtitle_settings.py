@@ -1,5 +1,5 @@
 import streamlit as st
-from app.config import config
+from fluent_gui.app.config import config
 from webui.utils.cache import get_fonts_cache
 import os
 
@@ -10,7 +10,7 @@ def render_subtitle_panel(tr):
         st.write(tr("Subtitle Settings"))
 
         # 检查是否选择了 SoulVoice 引擎
-        from app.services import voice
+        from fluent_gui.app.services import voice
         current_voice = st.session_state.get('voice_name', '')
         is_soulvoice = voice.is_soulvoice_voice(current_voice)
 

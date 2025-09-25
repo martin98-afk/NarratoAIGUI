@@ -6,9 +6,9 @@ import traceback
 import streamlit as st
 from loguru import logger
 
-from app.config import config
-from app.models.schema import VideoClipParams
-from app.utils import utils, check_script
+from fluent_gui.app.config import config
+from fluent_gui.app.models.schema import VideoClipParams
+from fluent_gui.app.utils import check_script, utils
 from webui.tools.generate_script_docu import generate_script_docu
 from webui.tools.generate_script_short import generate_script_short
 from webui.tools.generate_short_summary import generate_script_short_sunmmary

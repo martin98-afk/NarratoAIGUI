@@ -2,8 +2,8 @@ import traceback
 
 import streamlit as st
 import os
-from app.config import config
-from app.utils import utils
+from fluent_gui.app.config import config
+from fluent_gui.app.utils import utils
 from loguru import logger
 
 

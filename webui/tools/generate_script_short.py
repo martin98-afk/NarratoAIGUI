@@ -1,13 +1,11 @@
 import os
 import json
 import time
-import asyncio
 import traceback
-import requests
 import streamlit as st
 from loguru import logger
 
-from app.config import config
+from fluent_gui.app.config import config
 from webui.tools.base import chekc_video_config
 
 
@@ -61,7 +59,7 @@ def generate_script_short(tr, params, custom_clips=5):
                 "text_base_url": text_base_url or ""
             }
             chekc_video_config(api_params)
-            from app.services.SDP.generate_script_short import generate_script
+            from fluent_gui.app.services.SDP.generate_script_short import generate_script
             script = generate_script(
                 srt_path=srt_path,
                 output_path="resource/scripts/merged_subtitle.json",

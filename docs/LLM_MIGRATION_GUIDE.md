@@ -11,13 +11,15 @@
 #### 1. 视觉分析器创建
 
 **旧方式：**
+
 ```python
-from app.utils import gemini_analyzer, qwenvl_analyzer
+
+from fluent_gui.app.utils import qwenvl_analyzer, gemini_analyzer
 
 if provider == 'gemini':
     analyzer = gemini_analyzer.VisionAnalyzer(
-        model_name=model, 
-        api_key=api_key, 
+        model_name=model,
+        api_key=api_key,
         base_url=base_url
     )
 elif provider == 'qwenvl':
@@ -29,8 +31,9 @@ elif provider == 'qwenvl':
 ```
 
 **新方式：**
+
 ```python
-from app.services.llm.unified_service import UnifiedLLMService
+from fluent_gui.app.services import UnifiedLLMService
 
 # 方式1: 直接使用统一服务
 results = await UnifiedLLMService.analyze_images(
@@ -40,7 +43,8 @@ results = await UnifiedLLMService.analyze_images(
 )
 
 # 方式2: 使用迁移适配器（向后兼容）
-from app.services.llm.migration_adapter import create_vision_analyzer
+from fluent_gui.app.services.llm.migration_adapter import create_vision_analyzer
+
 analyzer = create_vision_analyzer(provider, api_key, model, base_url)
 results = await analyzer.analyze_images(images, prompt)
 ```
@@ -65,8 +69,9 @@ result = response.choices[0].message.content
 ```
 
 **新方式：**
+
 ```python
-from app.services.llm.unified_service import UnifiedLLMService
+from fluent_gui.app.services import UnifiedLLMService
 
 result = await UnifiedLLMService.generate_text(
     prompt=prompt,
@@ -79,8 +84,9 @@ result = await UnifiedLLMService.generate_text(
 #### 3. 解说文案生成
 
 **旧方式：**
+
 ```python
-from app.services.generate_narration_script import generate_narration
+from fluent_gui.app.services.generate_narration_script import generate_narration
 
 narration = generate_narration(
     markdown_content,
@@ -90,12 +96,14 @@ narration = generate_narration(
 )
 # 手动解析JSON和验证格式
 import json
+
 narration_dict = json.loads(narration)['items']
 ```
 
 **新方式：**
+
 ```python
-from app.services.llm.unified_service import UnifiedLLMService
+from fluent_gui.app.services import UnifiedLLMService
 
 # 自动验证输出格式
 narration_items = await UnifiedLLMService.generate_narration_script(
@@ -139,16 +147,19 @@ narration_items = await UnifiedLLMService.generate_narration_script(
 ### 步骤2: 更新导入语句
 
 **旧导入：**
+
 ```python
-from app.utils import gemini_analyzer, qwenvl_analyzer
-from app.services.generate_narration_script import generate_narration
-from app.services.SDE.short_drama_explanation import analyze_subtitle
+
+from fluent_gui.app.utils import qwenvl_analyzer, gemini_analyzer
+from fluent_gui.app.services.generate_narration_script import generate_narration
+from fluent_gui.app.services.SDE.short_drama_explanation import analyze_subtitle
 ```
 
 **新导入：**
+
 ```python
-from app.services.llm.unified_service import UnifiedLLMService
-from app.services.llm.migration_adapter import (
+from fluent_gui.app.services import UnifiedLLMService
+from fluent_gui.app.services.llm.migration_adapter import (
     create_vision_analyzer,
     SubtitleAnalyzerAdapter
 )
@@ -198,8 +209,9 @@ async def analyze_images_new(images, prompt, provider=None):
 #### 字幕分析迁移
 
 **旧代码：**
+
 ```python
-from app.services.SDE.short_drama_explanation import analyze_subtitle
+from fluent_gui.app.services.SDE.short_drama_explanation import analyze_subtitle
 
 result = analyze_subtitle(
     subtitle_file_path=subtitle_path,
@@ -211,6 +223,7 @@ result = analyze_subtitle(
 ```
 
 **新代码：**
+
 ```python
 # 方式1: 使用统一服务
 with open(subtitle_path, 'r', encoding='utf-8') as f:
@@ -223,7 +236,7 @@ result = await UnifiedLLMService.analyze_subtitle(
 )
 
 # 方式2: 使用适配器
-from app.services.llm.migration_adapter import SubtitleAnalyzerAdapter
+from fluent_gui.app.services.llm.migration_adapter import SubtitleAnalyzerAdapter
 
 analyzer = SubtitleAnalyzerAdapter(api_key, model, base_url, provider)
 result = analyzer.analyze_subtitle(subtitle_content)
@@ -277,8 +290,9 @@ except Exception as e:
 ```
 
 **新方式：**
+
 ```python
-from app.services.llm.exceptions import LLMServiceError, ValidationError
+from fluent_gui.app.services.llm.exceptions import LLMServiceError, ValidationError
 
 try:
     result = await UnifiedLLMService.generate_text(prompt)
@@ -347,7 +361,7 @@ except Exception as e:
 
 2. **验证配置**：
    ```python
-   from app.services.llm.config_validator import LLMConfigValidator
+   from fluent_gui.app.services.llm.config_validator import LLMConfigValidator
    results = LLMConfigValidator.validate_all_configs()
    LLMConfigValidator.print_validation_report(results)
    ```

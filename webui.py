@@ -2,14 +2,12 @@ import streamlit as st
 import os
 import sys
 from loguru import logger
-from app.config import config
+from fluent_gui.app.config import config
 from webui.components import basic_settings, video_settings, audio_settings, subtitle_settings, script_settings, \
     system_settings
 # from webui.utils import cache, file_utils
-from app.utils import utils
-from app.utils import ffmpeg_utils
-from app.models.schema import VideoClipParams, VideoAspect
-
+from fluent_gui.app.utils import ffmpeg_utils, utils
+from fluent_gui.app.models.schema import VideoClipParams
 
 # 初始化配置 - 必须是第一个 Streamlit 命令
 st.set_page_config(
@@ -120,7 +118,7 @@ def tr(key):
 def render_generate_button():
     """渲染生成按钮和处理逻辑"""
     if st.button(tr("Generate Video"), use_container_width=True, type="primary"):
-        from app.services import task as tm
+        from fluent_gui.app.services import task as tm
 
         # 重置日志容器和记录
         log_container = st.empty()

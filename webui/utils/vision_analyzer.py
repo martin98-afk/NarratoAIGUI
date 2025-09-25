@@ -1,6 +1,6 @@
 import logging
-from typing import List, Dict, Any, Optional
-from app.utils import gemini_analyzer, qwenvl_analyzer
+from typing import List, Dict, Any
+from fluent_gui.app.utils import qwenvl_analyzer, gemini_analyzer
 
 logger = logging.getLogger(__name__)
 

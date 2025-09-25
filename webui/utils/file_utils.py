@@ -5,7 +5,8 @@ import platform
 import shutil
 from uuid import uuid4
 from loguru import logger
-from app.utils import utils
+from fluent_gui.app.utils import utils
+
 
 def open_task_folder(root_dir, task_id):
     """打开任务文件夹

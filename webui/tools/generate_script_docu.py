@@ -8,8 +8,8 @@ import streamlit as st
 from loguru import logger
 from datetime import datetime
 
-from app.config import config
-from app.utils import utils, video_processor
+from fluent_gui.app.config import config
+from fluent_gui.app.utils import video_processor, utils
 from webui.tools.base import create_vision_analyzer, get_batch_files, get_batch_timestamps, chekc_video_config
 
 
@@ -368,7 +368,7 @@ def generate_script_docu(params):
                 """
                 logger.info("开始生成解说文案")
                 update_progress(80, "正在生成解说文案...")
-                from app.services.generate_narration_script import parse_frame_analysis_to_markdown, generate_narration
+                from fluent_gui.app.services.generate_narration_script import parse_frame_analysis_to_markdown, generate_narration
                 # 从配置中获取文本生成相关配置
                 text_provider = config.app.get('text_llm_provider', 'gemini').lower()
                 text_api_key = config.app.get(f'text_{text_provider}_api_key')

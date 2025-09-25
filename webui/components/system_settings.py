@@ -3,7 +3,7 @@ import os
 import shutil
 from loguru import logger
 
-from app.utils.utils import storage_dir
+from fluent_gui.app.utils.utils import storage_dir
 
 
 def clear_directory(dir_path, tr):

@@ -99,7 +99,7 @@ prompt = PromptManager.get_prompt(
 ### 基本用法
 
 ```python
-from app.services.SDE.short_drama_explanation import analyze_subtitle, generate_narration_script
+from fluent_gui.app.services.SDE.short_drama_explanation import analyze_subtitle, generate_narration_script
 
 # 1. 分析字幕
 analysis_result = analyze_subtitle(

@@ -83,7 +83,7 @@ app/services/llm/
 使用配置验证器检查配置是否正确：
 
 ```python
-from app.services.llm.config_validator import LLMConfigValidator
+from fluent_gui.app.services.llm.config_validator import LLMConfigValidator
 
 # 验证所有配置
 results = LLMConfigValidator.validate_all_configs()
@@ -100,7 +100,7 @@ suggestions = LLMConfigValidator.get_config_suggestions()
 ### 1. 统一服务接口（推荐）
 
 ```python
-from app.services.llm.unified_service import UnifiedLLMService
+from fluent_gui.app.services import UnifiedLLMService
 
 # 图片分析
 results = await UnifiedLLMService.analyze_images(
@@ -135,7 +135,7 @@ analysis = await UnifiedLLMService.analyze_subtitle(
 ### 2. 直接使用服务管理器
 
 ```python
-from app.services.llm.manager import LLMServiceManager
+from fluent_gui.app.services.llm.manager import LLMServiceManager
 
 # 获取视觉模型提供商
 vision_provider = LLMServiceManager.get_vision_provider("gemini")
@@ -149,7 +149,7 @@ text = await text_provider.generate_text(prompt)
 ### 3. 迁移适配器（向后兼容）
 
 ```python
-from app.services.llm.migration_adapter import create_vision_analyzer
+from fluent_gui.app.services.llm.migration_adapter import create_vision_analyzer
 
 # 兼容旧的接口
 analyzer = create_vision_analyzer("gemini", api_key, model, base_url)
@@ -161,7 +161,7 @@ results = await analyzer.analyze_images(images, prompt)
 ### 解说文案验证
 
 ```python
-from app.services.llm.validators import OutputValidator
+from fluent_gui.app.services.llm.validators import OutputValidator
 
 # 验证解说文案格式
 try:

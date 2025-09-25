@@ -5,12 +5,11 @@ FFmpeg 诊断和配置组件
 
 import streamlit as st
 import platform
-from typing import Dict, Any
 from loguru import logger
 
 try:
-    from app.utils import ffmpeg_utils
-    from app.config.ffmpeg_config import FFmpegConfigManager
+    from fluent_gui.app.utils import ffmpeg_utils
+    from fluent_gui.app.config.ffmpeg_config import FFmpegConfigManager
 except ImportError as e:
     logger.error(f"导入模块失败: {e}")
     ffmpeg_utils = None

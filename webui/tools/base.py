@@ -1,16 +1,13 @@
 import os
 import requests
-import streamlit as st
 from loguru import logger
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from app.config import config
 # 导入新的LLM服务模块 - 确保提供商被注册
-import app.services.llm  # 这会触发提供商注册
-from app.services.llm.migration_adapter import create_vision_analyzer as create_vision_analyzer_new
+from fluent_gui.app.services.llm.migration_adapter import create_vision_analyzer as create_vision_analyzer_new
 # 保留旧的导入以确保向后兼容
-from app.utils import gemini_analyzer, qwenvl_analyzer
+from fluent_gui.app.utils import qwenvl_analyzer, gemini_analyzer
 
 
 def create_vision_analyzer(provider, api_key, model, base_url):
@@ -36,7 +33,7 @@ def create_vision_analyzer(provider, api_key, model, base_url):
         if provider == 'gemini':
             return gemini_analyzer.VisionAnalyzer(model_name=model, api_key=api_key, base_url=base_url)
         elif provider == 'gemini(openai)':
-            from app.utils.gemini_openai_analyzer import GeminiOpenAIAnalyzer
+            from fluent_gui.app import GeminiOpenAIAnalyzer
             return GeminiOpenAIAnalyzer(model_name=model, api_key=api_key, base_url=base_url)
         else:
             # 只传入必要的参数

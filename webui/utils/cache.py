@@ -1,7 +1,8 @@
 import streamlit as st
 import os
 import glob
-from app.utils import utils
+from fluent_gui.app.utils import utils
+
 
 def get_fonts_cache(font_dir):
     if 'fonts_cache' not in st.session_state:
