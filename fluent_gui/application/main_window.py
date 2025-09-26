@@ -1,11 +1,4 @@
-"""
-@author: mading
-@license: (C) Copyright: LUCULENT Corporation Limited.
-@contact: mading@luculent.net
-@file: main_window.py
-@time: 2025/7/16 17:05
-@desc: 
-"""
+# -*- coding: utf-8 -*-
 from qfluentwidgets import FluentWindow, FluentIcon, InfoBar, NavigationItemPosition
 
 from fluent_gui.application.gui.setting_interface import SettingInterface

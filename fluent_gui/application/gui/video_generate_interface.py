@@ -1,11 +1,3 @@
-"""
-@author: mading
-@license: (C) Copyright: LUCULENT Corporation Limited.
-@contact: mading@luculent.net
-@file: video_generate_interface.py
-@time: 2025/9/25 15:35
-@desc: 
-"""
 import os
 import uuid
 from datetime import datetime
@@ -23,10 +15,12 @@ from qfluentwidgets import (
     PrimaryPushButton, PushButton, ComboBox, LineEdit, TextEdit, Slider, SpinBox,
     InfoBar, InfoBarPosition,
     CardWidget, SwitchButton, BodyLabel, SubtitleLabel,
+    ExpandGroupSettingCard, # 导入可折叠设置卡
+    SettingCardGroup,        # 导入设置卡组
 )
 
-from fluent_gui.app.models.schema import AudioVolumeDefaults, VideoAspect, VideoClipParams
-from fluent_gui.app.utils import utils
+from app.models.schema import AudioVolumeDefaults, VideoAspect, VideoClipParams
+from app.utils import utils
 from fluent_gui.application.utils.threading_utils import Worker
 
 
@@ -96,15 +90,16 @@ class VideoNarrationInterface(QWidget):
 
         left_layout.addWidget(script_group)
 
-        # 2. TTS设置区域
-        tts_group = CardWidget()
-        tts_layout = QVBoxLayout(tts_group)
-        tts_layout.setContentsMargins(15, 15, 15, 15)
+        # 2. 可折叠设置卡区域
+        settings_group = SettingCardGroup("⚙️ 配置选项", self)
+        left_layout.addWidget(settings_group)
 
-        tts_title = BodyLabel("🔊 TTS 设置", self)
-        tts_title.setFont(QFont("Microsoft YaHei", 12, QFont.Bold))
-        tts_layout.addWidget(tts_title)
-
+        # --- TTS设置卡 ---
+        self.tts_setting_card = ExpandGroupSettingCard(
+            icon=None, # 可以设置图标，如 FIF.MUSIC
+            title="🔊 TTS 设置",
+            content=None # 内容将通过 addWidget 添加
+        )
         # TTS引擎选择
         engine_layout = QHBoxLayout()
         engine_layout.addWidget(QLabel("TTS 引擎:"))
@@ -113,29 +108,32 @@ class VideoNarrationInterface(QWidget):
         self.tts_engine_combo.currentTextChanged.connect(self.on_tts_engine_changed)
         engine_layout.addWidget(self.tts_engine_combo)
         engine_layout.addStretch()
-        tts_layout.addLayout(engine_layout)
+        self.tts_setting_card.add_widget(QWidget())
+        self.tts_setting_card.widgetLayout().addLayout(engine_layout)
 
         # TTS设置详情区域 (使用堆叠布局切换不同引擎的设置)
         self.tts_setting_stack = QStackedLayout()
         self.create_tts_settings() # 创建各个引擎的设置界面
-        tts_layout.addLayout(self.tts_setting_stack)
+        self.tts_setting_card.add_widget(QWidget())
+        self.tts_setting_card.widgetLayout().addLayout(self.tts_setting_stack)
 
         # 试听按钮
         self.preview_btn = PrimaryPushButton("🎵 试听", self)
         self.preview_btn.clicked.connect(self.preview_voice)
-        tts_layout.addWidget(self.preview_btn)
+        preview_layout = QHBoxLayout()
+        preview_layout.addStretch()
+        preview_layout.addWidget(self.preview_btn)
+        self.tts_setting_card.add_widget(QWidget())
+        self.tts_setting_card.widgetLayout().addLayout(preview_layout)
 
-        left_layout.addWidget(tts_group)
+        settings_group.addSettingCard(self.tts_setting_card)
 
-        # 3. 视频配置区域
-        video_group = CardWidget()
-        video_layout = QVBoxLayout(video_group)
-        video_layout.setContentsMargins(15, 15, 15, 15)
-
-        video_title = BodyLabel("🎥 视频配置", self)
-        video_title.setFont(QFont("Microsoft YaHei", 12, QFont.Bold))
-        video_layout.addWidget(video_title)
-
+        # --- 视频配置卡 ---
+        self.video_setting_card = ExpandGroupSettingCard(
+            icon=None, # FIF.VIDEO
+            title="🎥 视频配置",
+            content=None
+        )
         # 视频比例
         aspect_layout = QHBoxLayout()
         aspect_layout.addWidget(QLabel("视频比例:"))
@@ -143,7 +141,8 @@ class VideoNarrationInterface(QWidget):
         self.video_aspect_combo.addItems(["竖屏 (9:16)", "横屏 (16:9)"])
         aspect_layout.addWidget(self.video_aspect_combo)
         aspect_layout.addStretch()
-        video_layout.addLayout(aspect_layout)
+        self.video_setting_card.add_widget(QWidget())
+        self.video_setting_card.widgetLayout().addLayout(aspect_layout)
 
         # 视频画质
         quality_layout = QHBoxLayout()
@@ -153,7 +152,8 @@ class VideoNarrationInterface(QWidget):
         self.video_quality_combo.setCurrentText("Full HD (1080p)")
         quality_layout.addWidget(self.video_quality_combo)
         quality_layout.addStretch()
-        video_layout.addLayout(quality_layout)
+        self.video_setting_card.add_widget(QWidget())
+        self.video_setting_card.widgetLayout().addLayout(quality_layout)
 
         # 原声音量
         original_vol_layout = QHBoxLayout()
@@ -167,7 +167,8 @@ class VideoNarrationInterface(QWidget):
         self.original_volume_slider.valueChanged.connect(
             lambda v: self.original_volume_label.setText(f"{v}%")
         )
-        video_layout.addLayout(original_vol_layout)
+        self.video_setting_card.add_widget(QWidget())
+        self.video_setting_card.widgetLayout().addLayout(original_vol_layout)
 
         # 语音音量 (TTS)
         voice_vol_layout = QHBoxLayout()
@@ -181,7 +182,8 @@ class VideoNarrationInterface(QWidget):
         self.voice_volume_slider.valueChanged.connect(
             lambda v: self.voice_volume_label.setText(f"{v}%")
         )
-        video_layout.addLayout(voice_vol_layout)
+        self.video_setting_card.add_widget(QWidget())
+        self.video_setting_card.widgetLayout().addLayout(voice_vol_layout)
 
         # 背景音乐音量
         bgm_vol_layout = QHBoxLayout()
@@ -195,23 +197,25 @@ class VideoNarrationInterface(QWidget):
         self.bgm_volume_slider.valueChanged.connect(
             lambda v: self.bgm_volume_label.setText(f"{v}%")
         )
-        video_layout.addLayout(bgm_vol_layout)
+        self.video_setting_card.add_widget(QWidget())
+        self.video_setting_card.widgetLayout().addLayout(bgm_vol_layout)
 
-        left_layout.addWidget(video_group)
+        settings_group.addSettingCard(self.video_setting_card)
 
-        # 4. 字幕配置区域
-        subtitle_group = CardWidget()
-        subtitle_layout = QVBoxLayout(subtitle_group)
-        subtitle_layout.setContentsMargins(15, 15, 15, 15)
-
-        subtitle_title = BodyLabel("💬 字幕配置", self)
-        subtitle_title.setFont(QFont("Microsoft YaHei", 12, QFont.Bold))
-        subtitle_layout.addWidget(subtitle_title)
-
+        # --- 字幕配置卡 ---
+        self.subtitle_setting_card = ExpandGroupSettingCard(
+            icon=None, # FIF.FONT
+            title="💬 字幕配置",
+            content=None
+        )
         # 字幕开关
         self.subtitle_enabled_switch = SwitchButton("启用字幕")
         self.subtitle_enabled_switch.setChecked(True)
-        subtitle_layout.addWidget(self.subtitle_enabled_switch)
+        subtitle_switch_layout = QHBoxLayout()
+        subtitle_switch_layout.addWidget(self.subtitle_enabled_switch)
+        subtitle_switch_layout.addStretch()
+        self.subtitle_setting_card.add_widget(QWidget())
+        self.subtitle_setting_card.widgetLayout().addLayout(subtitle_switch_layout)
 
         # 字幕位置
         position_layout = QHBoxLayout()
@@ -221,7 +225,8 @@ class VideoNarrationInterface(QWidget):
         self.subtitle_position_combo.setCurrentText("底部")
         position_layout.addWidget(self.subtitle_position_combo)
         position_layout.addStretch()
-        subtitle_layout.addLayout(position_layout)
+        self.subtitle_setting_card.add_widget(QWidget())
+        self.subtitle_setting_card.widgetLayout().addLayout(position_layout)
 
         # 字体大小
         font_size_layout = QHBoxLayout()
@@ -231,11 +236,12 @@ class VideoNarrationInterface(QWidget):
         self.font_size_spinbox.setValue(36)
         font_size_layout.addWidget(self.font_size_spinbox)
         font_size_layout.addStretch()
-        subtitle_layout.addLayout(font_size_layout)
+        self.subtitle_setting_card.add_widget(QWidget())
+        self.subtitle_setting_card.widgetLayout().addLayout(font_size_layout)
 
-        left_layout.addWidget(subtitle_group)
+        settings_group.addSettingCard(self.subtitle_setting_card)
 
-        # 5. 生成按钮
+        # 3. 生成按钮区域
         generate_group = CardWidget()
         generate_layout = QHBoxLayout(generate_group)
         generate_layout.setContentsMargins(15, 15, 15, 15)
@@ -338,13 +344,13 @@ class VideoNarrationInterface(QWidget):
                 "title": "SoulVoice",
                 "features": "提供免费额度，支持语音克隆，支持微信购买额度，无需信用卡，性价比极高",
                 "use_case": "个人用户和中小企业，需要语音克隆功能",
-                "registration": "https://soulvoice.scsmtech.cn/"
+                "registration": "  https://soulvoice.scsmtech.cn/  "
             },
             "tencent_tts": {
                 "title": "腾讯云 TTS",
                 "features": "提供免费额度，音质优秀，支持多种音色，国内访问速度快",
                 "use_case": "个人和企业用户，需要稳定的中文语音合成",
-                "registration": "https://console.cloud.tencent.com/tts"
+                "registration": "https://console.cloud.tencent.com/tts  "
             }
         }
 
@@ -640,7 +646,7 @@ class VideoNarrationInterface(QWidget):
         # 示例：
         temp_dir = utils.storage_dir("temp", create=True)
         audio_file = os.path.join(temp_dir, f"tmp-voice-{str(uuid.uuid4())}.mp3")
-        from fluent_gui.app.services import voice
+        from app.services import voice
         success = voice.tts(
             text=script,
             voice_name=voice_params['voice_name'],
@@ -700,7 +706,7 @@ class VideoNarrationInterface(QWidget):
 
     def generate_video(self):
         """生成视频"""
-        from fluent_gui.app.services import task as tm
+        from app.services import task as tm
         script = self.script_text_edit.toPlainText()
         if not script.strip():
             self.show_warning("请先输入解说脚本")

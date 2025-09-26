@@ -1,11 +1,4 @@
-"""
-@author: mading
-@license: (C) Copyright: LUCULENT Corporation Limited.
-@contact: mading@luculent.net
-@file: short_summary_interface.py
-@time: 2025/9/23 14:44
-@desc:
-"""
+# -*- coding: utf-8 -*-
 import json
 import os
 import re

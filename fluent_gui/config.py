@@ -1,11 +1,4 @@
-"""
-@author: mading
-@license: (C) Copyright: LUCULENT Corporation Limited.
-@contact: mading@luculent.net
-@file: config.py
-@time: 2025/9/12 09:38
-@desc: 
-"""
+# -*- coding: utf-8 -*-
 from pathlib import Path
 from qfluentwidgets import ConfigItem, QConfig, OptionsValidator, BoolValidator
 

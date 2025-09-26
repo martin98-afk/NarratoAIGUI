@@ -1,11 +1,4 @@
-"""
-@author: mading
-@license: (C) Copyright: LUCULENT Corporation Limited.
-@contact: mading@luculent.net
-@file: setting_interface.py
-@time: 2025/9/11 14:31
-@desc: 设置界面 —— 修复配置修改后界面不刷新的问题
-"""
+# -*- coding: utf-8 -*-
 import os
 from pathlib import Path
 
